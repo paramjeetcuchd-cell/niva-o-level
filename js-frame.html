@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; worker-src blob:"></head><body><script>if(parent===window)throw Error("Open this lab inside NIVA.");
+'use strict'
+function executeExercise(pairs,exercise){
+ return pairs.map(([first,second])=>{
+  const listeners={},log=[],result={textContent:''}
+  const control=type=>({addEventListener:(event,fn)=>{if(event===type)listeners[type]=fn}})
+  const items={a:{value:first},b:{value:second},result,run:control('click'),form:control('submit')}
+  const document={getElementById:id=>items[id]||null}
+  const console={log:(...parts)=>{if(log.length<30)log.push(parts.map(v=>String(v).slice(0,600)).join(' '))}}
+  try{
+   exercise(document,console,()=>second==='cancel'?null:first,()=>second==='yes',msg=>console.log(msg))
+   if(listeners.click)listeners.click({type:'click'})
+   if(listeners.submit){
+    let prevented=false
+    listeners.submit({type:'submit',preventDefault(){prevented=true}})
+    if(!prevented)throw Error('Call event.preventDefault() before processing the form.')
+   }
+   return {value:String(result.textContent).slice(0,1500),log:log.join('\n').slice(0,1500)}
+  }catch(e){return {error:String(e).slice(0,300)}}
+ })
+}
+window.addEventListener('message',event=>{
+ if(event.source!==parent||!event.ports.length)return
+ const {code,pairs}=event.data,port=event.ports[0]
+ if(typeof code!=='string'||code.length>8000||!Array.isArray(pairs)||pairs.length>8)return
+ const script='"use strict";\nconst run='+executeExercise.toString()+';\nconst exercise=function(document,console,prompt,confirm,alert){\n'+code+'\n};\npostMessage(run('+JSON.stringify(pairs)+',exercise));'
+ const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
+ const w=new Worker(url)
+ function finish(rows){w.terminate();URL.revokeObjectURL(url);if(rows)port.postMessage(rows);port.close()}
+ w.onerror=e=>{e.preventDefault();finish(pairs.map(()=>({error:(e.lineno?'Line '+Math.max(1,e.lineno-executeExercise.toString().split('\n').length-2)+' · ':'')+(e.message||'Syntax error. Check punctuation and brackets.')})))}
+ w.onmessage=e=>finish(e.data)
+ port.onmessage=()=>finish()
+},{once:true})
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f8fc"><title>NIVA Classroom · O Level study &amp; practice</title><meta name="description" content="Study O Level IT with 216 short lessons, worked examples and 478 practice questions. Explore Python, web design, IT tools and IoT.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css?v=66f6829219df7d"><script defer src="./traces.js"></script><script defer src="./app.js?v=66f6829219df7d"></script>
+</head><body class="starting"><noscript>Enable JavaScript to open NIVA Classroom.</noscript>
+<a href="#lessonContent" class="skip">Skip to study area</a>
+<header><div class="top">
+<button id="brand" data-go="home" aria-label="NIVA home"><img alt="" width="36" height="36" src="./icon.svg">NIVA</button>
+<div class="brandDetails"><strong>O Level (IT)</strong><span>Student workspace</span></div>
+<nav aria-label="Study"><button data-go="home">Home</button><button data-go="course">Lessons</button><button data-go="labs">Labs</button><button data-go="practice">Practice</button><button data-go="notebook">Bookmarks</button><button id="mobile" aria-label="Ask NIVA" aria-controls="chat" aria-expanded="false">Ask NIVA</button></nav>
+<div class="tools"><button id="account">Student Login</button><label class="language"><span id="globe"></span><select id="language" aria-label="Tutor language"><option>English</option><option>Hinglish</option><option>हिन्दी</option></select></label><button id="settings" class="icon" aria-label="Settings and privacy"></button></div>
+</div></header>
+
+<div id="frame">
+<main tabindex="-1" id="lessonContent"><div class="panel">Opening your course…</div></main>
+<aside id="chat" aria-label="Ask NIVA"></aside>
+</div>
+<section id="portal" hidden aria-labelledby="portalTitle">
+ <div class="portalCard">
+  <figure class="studyIllustration" id="campusPortrait">
+   <div class="mastNiva"><img src="./icon.svg" height="42" width="42" alt="">NIVA<span>Virtual Campus</span></div>
+   <figcaption><h2>NIELIT Chandigarh</h2><p>O Level in Information Technology</p></figcaption>
+   <img class="drawing" src="./elevation.svg" alt="Architectural drawing of the NIVA virtual campus" width="1100" height="630">
+   <div class="courseLinks"><a href="#syllabus" data-go="public-syllabus">Syllabus map</a><i></i><button data-go="campus-credit">About NIVA</button></div>
+  </figure>
+  <div class="entryArea">
+   <div class="portalTop"><a class="narrowLink" href="#syllabus" data-go="public-syllabus">Syllabus map</a><label class="portalLang">Study cues<select id="entryLang" aria-label="Study cues"><option>English</option><option>Hinglish</option><option>हिन्दी</option></select></label><button class="entryNav" aria-label="Sign-in help" data-go="access-help"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01"/></svg>Sign-in help</button></div>
+   <div id="portalPane" role="main" aria-labelledby="portalTitle"></div>
+   <div class="portalFoot"><span>Developed by Paramjeet Singh</span><button class="narrowLink" data-go="campus-credit">About</button><button data-go="data-help">Privacy</button></div>
+  </div>
+ </div>
+</section>
+<section id="film" hidden tabindex="-1" aria-label="3D campus introduction">
+ <canvas id="classFilm" aria-hidden="true"></canvas><canvas id="facadeFilm" aria-hidden="true"></canvas>
+ <div class="nivaBrand"><img width="45" height="45" src="./icon.svg" alt=""><b>NIVA</b><span>Virtual Campus</span></div>
+ <button id="skipFilm">Skip intro</button>
+ <div class="filmFooter"><div id="filmTitle">NIELIT Chandigarh</div><div id="filmChapter" role="status">Campus entrance</div><div class="filmTrack"><i id="filmElapsed"></i></div></div>
+</section>
+<section id="staffDesk" role="main" aria-label="Teaching desk" hidden></section>
+<dialog id="round" aria-labelledby="roundHeading"></dialog>
+<dialog id="options" aria-labelledby="dialogTitle"></dialog>
+<div id="status" role="status" hidden></div>
+</body></html>
