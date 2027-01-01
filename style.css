@@ -818,4 +818,6 @@ body:has(#portal:not([hidden])){background:#fff}
 .night #frame .line a:hover,.night #frame .dashActions a:hover{background:#1e4067!important}
 .night #frame :is(.week,.labLinks,.panel,details,.dashActions,.statCell,.studySync,.goal,.language) :is(.link,.secondary):hover{background:#244769!important;color:#fff!important}
 .night #frame .dashActions a{color:#b8ddff!important}
+@media(max-width:600px){.dashTop .studyState{display:inline-flex!important}.dashTop .line{width:100%;justify-content:space-between}.dashTop{gap:4px}.dashTop>div>small{letter-spacing:.07em}.sky small{font-size:10px}.sky>div{padding:18px}.sky h2{font-size:27px}}
+@media (prefers-reduced-motion:no-preference){.partRead{transition:background .2s}.pathButton:hover>svg:first-child{transform:translateY(-2px)}}
 .night #frame .statCell,.night #frame .weekChart>div,.night #frame .week>div,.night #frame .moduleList .bar,.night #frame .fieldResult,.night #frame #ask,.night #frame .intro,.night #frame .thread{background:#142a45!important;color:#e5f4ff!important}

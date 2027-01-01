@@ -4596,7 +4596,7 @@ function welcomeDesk(d){
  '<button type="button" data-go="tour" class="campusDoor tourBtn" aria-label="Enter the 3D classroom"><img src="./elevation.svg" alt="" width="1100" height="630"><span>'+icon('pc',19)+'3D classroom'+icon('arrow',18)+'</span></button></section>'+
  '<div class="pathStrip">'+action('try-day:'+practical.id,glyph[practical.module],fix?'Revisit '+fix.id:'Today’s practical',titleOf(practical))+action('paper:quick','practice',first?'Check your starting point':'Quick challenge',fix?'Review your mistakes':'Three questions · untimed')+action('help','spark','Ask NIVA',say('Lesson help & optional AI','Hinglish mein poocho','हिन्दी में पूछें'))+'</div>'+
  '<div class="line studyLinks">'+btn('challenge-mode',advanced?'Guided path':'Advanced challenges','link')+
- (latest?btn('day:'+latest.id,(state.solved?'Last local check passed · ':'Passed check · ')+latest.id,'link'):'')+
+ (latest?btn('day:'+latest.id,(state.solved===latest.id?'Last local check passed · ':'Passed check · ')+latest.id,'link'):'')+
  (prerequisite&&!first?btn('day:'+prerequisite.id,'Foundation · '+prerequisite.id,'link'):'')+
  (!complete&&next?btn('day:'+next.id,'Up next · '+next.id,'link'):'')+
  '</div>'+
@@ -4862,7 +4862,17 @@ function conceptCoach(q,d){
   return {source:'Clarification',answer:'Which question and choice do you mean? Submit a daily check here or paste the question and your reasoning.'}
  }
  if(/(?:harder|more difficult|tougher|challenging|mushkil|कठिन)/.test(s)&&prev)return {day:last.id,source:'Extension task',answer:last.homework+'\n\nExplain your method and one case where it might fail.'}
- const follow=prev&&/^(?:(?:can you |please |ab |mujhe |i )*(?:still don t understand|didn t get|don t get|abhi bhi|simple hindi|explain (?:it|this|the previous|that|again)|another example|give (?:me )?(?:a |an )?(?:practical|real life|simpler)|repeat|recall|what is its|why is that|say that|फिर से|समझ नहीं))/i.test(s)
+ // Keep a pronoun-only follow-up on the retrieved day, even on a different open lesson.
+ const namedNow=glossMatch(s)
+ const restate=/\b(rephrase|restate|simplify|recap that|break (?:that|it) down|easy words|simpler words|phir se|dobara|dubara|aasan|asaan|related (?:situation|scenario)|real world (?:use|case)|say (?:that|it) again)\b|दोबारा|फिर से|आसान भाषा/.test(s)
+ if(restate&&!namedNow&&!topicHint(q)&&!/\b(?:code|python|program|d\d+|css|file)\b/.test(s)){
+  if(!prev?.day)return {source:'Clarification',answer:'Which topic should we go over? Name a lesson or paste a short example.'}
+  const m=glossary.find(x=>x.id===prev.concept)||glossMatch(normalTopic(prev.question||''))
+  const brief=m?.day===last.id?m.notes[lang]:hi?last.notes[1]:mixed?last.notes[0]:last.lesson
+  const sample=hi&&lessonIllustrations[dayNum(last.id)]?lessonIllustrations[dayNum(last.id)]:last.example
+  return {source:'Lesson recap',concept:m?.id,day:last.id,answer:brief+'\n\n'+sample}
+ }
+ const follow=prev&&!namedNow&&/^(?:(?:can you |please |ab |mujhe |i )*(?:still don t understand|didn t get|don t get|abhi bhi|simple hindi|explain (?:it|this|the previous|that|again)|another example|give (?:me )?(?:a |an )?(?:practical|real life|simpler)|repeat|recall|what is its|why is that|say that|फिर से|समझ नहीं))/i.test(s)
  if(follow){
   const m=glossary.find(x=>x.id===prev.concept)||glossMatch(normalTopic(prev.question||''))
   if(m){
@@ -4888,7 +4898,7 @@ function conceptCoach(q,d){
   }
  }
  const claim=s.match(/^(?:is it true (?:that )?|does |kya )?(.{2,28}?) (?:means?|ka matlab|का मतलब|is the same as) (.+)$/)
- const subject=glossMatch(claim?.[1]||s)
+ const subject=claim?glossMatch(claim[1]):namedNow
  if(claim&&subject){
   const versus=glossMatch(claim[2])
   if(versus&&versus.notes!==subject.notes)return {...note(subject,lang),answer:subject.notes[lang]+'\n\n'+versus.notes[lang]}
@@ -4902,6 +4912,14 @@ function conceptCoach(q,d){
  if(/\b(?:unsaved|not saved|bina save)\b/.test(s)&&/power|disappear|lose|lost|gone|vanish|restart|ud gaya/.test(s))return note(glossary.find(x=>x.id==='ram'),lang)
  const known=namedTopic(q)
  if(known&&known.tag===known.r.tags[0])return
+ // A teaching request may mention a learner or their year. These words are not subject evidence.
+ const teach=subject&&s.split(' ').some(w=>['describe','introduce','explain','outline','summarise','define','teach','discuss','simplify'].some(t=>nearToken(w,t)))
+ if(teach&&!/\b(?:how (?:do|can|does) (?:i|a|the)|contrast|difference|fix|program|syntax|error|compare|threshold|examples|attribute|decorative|versus|code|shortfall|formula)\b/.test(s)&&(!exactPhrase||!exactPhrase.hit||subject.id.length>=exactPhrase.hit.length)&&!(localReady&&allowLocal&&!aiReady()&&!hi&&!mixed)&&(!known||known.tag!==known.r.tags[0])){
+  const explanation=note(subject,lang)
+  const example=hi?lessonIllustrations[dayNum(subject.day)]:index[subject.day].example
+  if(example&&/beginner|learner|student|class|illustrate|example|simple|basic/.test(s))explanation.answer+='\n\n'+example
+  return explanation
+ }
  if(/^(?:why|how) |\b(?:threshold|light sensor|make|write|build|repair|draw|purely|case sensitive)\b/.test(s)&&!mixed&&!hi)return
  if(subject&&exactPhrase?.hit?.includes(' ')&&exactPhrase.hit.length>subject.id.length&&!exactPhrase.t.days.includes(subject.day))return
  const m=subject
