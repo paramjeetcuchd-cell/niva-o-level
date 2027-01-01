@@ -1,12 +1,12 @@
 # NIVA Classroom
 
-O Level IT study and practice by Paramjeet Singh. This is the GitHub Pages guest edition of the NIVA 23 classroom.
+O Level IT study and practice by Paramjeet Singh. This is the GitHub Pages guest edition of the NIVA 24 classroom.
 
 [Student portal](https://niva-o-level-study.amazingborage1.chatgpt.site/login) · [Registration](https://niva-o-level-study.amazingborage1.chatgpt.site/register) · [Faculty](https://niva-o-level-study.amazingborage1.chatgpt.site/faculty)
 
-Choose **Continue as guest** for 216 planned study days, revision, daily checks and practical labs. To go directly to a lesson, append `?day=D110` to the site address. Guest work clears on reload. Save your source files before closing the tab. To keep bookmarks or results, sign in to the student portal before starting there. Guest work cannot be transferred.
+Choose **Continue as guest** for 216 planned study days, revision, daily checks and practical labs. To go directly to a lesson, append `?day=D110` to the site address. Guest progress clears on reload by default. Enable Keep guest progress on a private browser to retain the last lesson, exercise step, language, bookmarks and practice history. Code and conversations stay temporary. Save your source files before closing the tab. To keep bookmarks or results, sign in to the student portal before starting there. Guest work cannot be transferred.
 
-Study activities include matching, sequencing, Python output prediction, topic flashcards and timed mock papers. Use Practice to change the paper length. Guest practice stays in memory.
+Study activities include matching, sequencing, Python output prediction, topic flashcards and timed mock papers. Use Practice to change the paper length. Mock paper recovery uses session storage and the original deadline.
 
 ## Run locally
 

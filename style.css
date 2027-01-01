@@ -780,3 +780,42 @@ body:has(#portal:not([hidden])){background:#fff}
 @media(max-width:740px){.paperGrid{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}.paperGrid aside{position:static;max-height:170px;padding:10px}.paperGrid aside div{grid-template-columns:repeat(auto-fit,minmax(41px,1fr))}.paperGrid fieldset{padding:12px}.paperStart{margin:10px}.unitRail{flex:1 1 230px}.paperTop strong{font-size:.92rem}.weekChart{font-size:.68rem}.goal{gap:12px}.fieldChoices label{max-width:100%}}
 @media(prefers-reduced-motion:no-preference){#fieldForm,.paperStart{animation:stepIn .18s ease-out}@keyframes stepIn{from{opacity:.5;transform:translateY(5px)}}}
 
+
+.sky,.pathStrip,.planPair,.counter,.componentMap{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sky{background:linear-gradient(115deg,#061b43,#114887 68%,#1273a9);color:white;border-radius:24px;overflow:hidden;box-shadow:0 14px 32px #0c376219;gap:0;grid-template-columns:1.1fr 1fr}
+.sky>div{padding:clamp(22px,3.1vw,44px)}
+.sky small,.hands>small,.dashTop>div>small{letter-spacing:.12em;font-size:11px;font-weight:740;color:#2366a8;text-transform:uppercase}
+.sky small{color:#a7e6ff}
+.sky h2{font-size:clamp(30px,3vw,46px);line-height:1.09;color:white;max-width:21ch;margin:12px 0 14px}
+.sky p{max-width:51ch;color:#e0efff;margin:0 0 23px}
+.sky .primary{color:#092b56;background:white;border:0;padding:13px 19px}.sky .primary:hover{background:#caf5ff}
+.ghost{color:#fff;padding:12px;border-radius:9px;text-decoration:underline;text-underline-offset:5px}
+.sky .campusDoor.tourBtn{min-height:100%;align-self:stretch}.sky .campusDoor img{object-position:50% 50%;transition:transform .4s}.sky .campusDoor:hover img{transform:scale(1.035)}
+.pathStrip{grid-template-columns:repeat(3,minmax(0,1fr));background:white;border-radius:17px;border:1px solid #d7e4f2;margin-top:20px;gap:0;overflow:hidden}
+.pathButton{padding:20px;display:flex;align-items:center;text-align:left;gap:13px;color:#10325c;border-right:1px solid #e2eaf4;justify-content:start}
+.pathButton:last-child{border:0}.pathButton svg{flex:none;color:#1262ba}.pathButton span{flex:1}.pathButton small{display:block;line-height:1.4;color:#536782;margin-top:4px;font-size:14px}.pathButton:hover{background:#edf6ff}
+.pathButton:focus-visible,.sky button:focus-visible{outline:3px solid #d48100;outline-offset:-4px}
+.studyLinks{margin:10px 0 16px}.planPair{grid-template-columns:minmax(0,2fr) minmax(272px,1fr);align-items:stretch;margin:20px 0}.planPair .week{margin:0}.recover{padding:15px;margin:12px 0;background:#fff1cf;border-radius:12px}
+.academic{font-weight:650;color:#bcdeff;margin-top:10px}.hands{scroll-margin-top:140px}.hands h2{margin:5px 0 12px}.hands label{display:block;margin:8px 0}.hands label input,.hands label textarea{width:100%}.hands button{margin:5px 6px 5px 0}.hands .line{gap:4px;flex-wrap:wrap}
+.counter{align-items:center;max-width:700px;margin:12px 0}.slip{background:#fffdf5;border:1px dashed #a49370;padding:19px;box-shadow:0 4px 13px #12295812;transform:rotate(1deg);font:16px/1.7 ui-monospace,monospace;color:#1c3248}
+.componentMap{gap:5px}.componentMap button{justify-content:start}.simDesk{padding:14px;border-radius:14px;background:linear-gradient(125deg,#062052,#216faa)}.simWindow,.docPreview,.partRead{background:#f2f7ff;border-radius:10px;padding:15px;overflow-wrap:anywhere;margin-top:12px;color:#113455}.docPreview{white-space:pre-wrap}.hands #deskMsg:not(:empty){padding:10px 0;font-weight:600;color:#076044}.fileRow{border-top:1px solid #c5d5ea;padding:9px}
+@media(max-width:1030px){.planPair{grid-template-columns:1fr}.pathButton{padding:14px;gap:7px}.pathButton>svg:last-child{display:none}}
+@media(max-width:760px){.sky,.counter,.pathStrip{grid-template-columns:1fr}.sky .campusDoor.tourBtn{height:155px;min-height:155px}.sky .campusDoor span{inset:auto auto 10px 12px;border-radius:16px;padding:7px 12px}.sky h2{font-size:29px}.sky p{font-size:15px;margin-bottom:10px}.sky>div{padding:21px}.pathButton{border-right:none;border-bottom:1px solid #e2eaf4}.pathButton>svg:last-child{display:block}.dashTop{flex-wrap:wrap}.studyLinks{gap:7px}.dashTop>div>small{font-size:10px}.componentMap{grid-template-columns:1fr}.planPair .week{min-width:0}.sky .line{gap:4px}}
+.night{color-scheme:dark;background:#0b1629;--ink:#f2f7ff;--muted:#bbcee6;--line:#344f72;--soft:#1c3553;--blue:#92caff}
+.night body{background:#0b1629;color:#f2f7ff}
+.night :is(header,.panel,.chatHead,.chatFoot,#chat,.studentStats,.moduleList,.week,.labLinks,.pathStrip,.dashItem,.moduleRow,.lessonRow,.pathButton,.worktools,.goal,.fieldTop,.option,.suggest,.lab,dialog,.simWindow,.docPreview,.partRead,.recover,.editor,.result,.paperGrid fieldset,.paperStart,.paperTop,.paperGrid aside,.feedback,.steps span,.example,.response,.tip,.lessonJump,.statCell,.unitRail,details,input,textarea,select,.secondary){background:#132844!important;color:#eef6ff!important;border-color:#39597c!important}
+.night :is(#frame,header,dialog) :is(h1,h2,h3,b,strong,p,label,small,.link,.brandDetails,nav button,.academic,.moduleTitle,.pathButton svg,.dashTotals,.dashTotals span,.dayId,.context,.statCell span,.dashItem span){color:#d8eaff!important}
+.night :is(#frame,header,dialog) :is(.link,small,.academic,.pathButton svg){color:#9ed5ff!important}
+.night #frame .slip strong{color:#123458!important}.night #frame .sky .primary{color:#102c54}
+.night :is(.pathButton,.secondary,.moduleRow,.option):hover{background:#23446d!important}
+@media(prefers-reduced-motion:reduce){.sky .campusDoor:hover img{transform:none}*{scroll-behavior:auto!important;transition:none!important}}
+.night .studyState{background:#18436b;color:white}
+.night .goal .academic{color:#cde7ff}
+.night .weekChart,.night .dashNumbers,.night .dashItem,.night .fieldTop,.night .moduleRow,.night .fieldChoices,.night .labLinks section{background:#152946}
+.night #frame .link:hover,.night header button:hover,.night #frame .link:focus-visible{background:#25486c!important;color:white!important}
+.night #frame a,.night #settings,.night #frame .dashTotals,.night #frame .bar span{color:#c1e2ff!important}
+.night #frame button.primary,.night #frame a.primary,.night #frame .primary strong,.night #frame .primary span{background:#b8ddff!important;color:#0a294a!important}
+.night #frame .line a:hover,.night #frame .dashActions a:hover{background:#1e4067!important}
+.night #frame :is(.week,.labLinks,.panel,details,.dashActions,.statCell,.studySync,.goal,.language) :is(.link,.secondary):hover{background:#244769!important;color:#fff!important}
+.night #frame .dashActions a{color:#b8ddff!important}
+.night #frame .statCell,.night #frame .weekChart>div,.night #frame .week>div,.night #frame .moduleList .bar,.night #frame .fieldResult,.night #frame #ask,.night #frame .intro,.night #frame .thread{background:#142a45!important;color:#e5f4ff!important}
