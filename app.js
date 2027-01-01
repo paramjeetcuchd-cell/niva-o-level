@@ -2227,7 +2227,7 @@ function checkReceipt(text,lesson){
  const tea=/\b(?:cups?|tea|teas|chai|chais|canteen|erasers?)\b/.test(s)
  const money=/\b(?:change|total|pay|paid|bill|receipt|cost|shortfall|baaki|baki|wapas|diye|diya|bache|kitne|kitna)\b/.test(s)
  const why=last&&/^(?:why|explain(?: that| again)?|kyun|kaise|क्यों)[?!. ]*$/.test(s)
- const quantity=/\b(\d+)\s*(?:cups?|teas?|chai|chais|erasers?)\b/.exec(s)
+ const quantity=/\b(?:qty|quantity)\s*[:=]?\s*(\d+)\b/.exec(s)||/\b(\d+)\s*(?:cups?|teas?|chai|chais|erasers?)\b/.exec(s)
  // Require order vocabulary, never infer a purchase from "give one example".
  const currency=/₹|\b(?:inr|rs|rupees?|rupaye)\b|रुप/i.test(text)
  const paymentCue=/\b(?:pay|paid|diye|diya|dekar|shortfall|wapas|baki|baaki)\b/.test(s)
@@ -2243,9 +2243,9 @@ function checkReceipt(text,lesson){
   'कप की संख्या, एक कप की कीमत और भुगतान पूरे रुपयों में लिखें। जैसे “2 कप ₹15 प्रति कप, ₹50 दिए”।')})
  if(/[-−]\s*\d|\d[.,]\d|%|[+*/×=]|\b(?:gst|tax|discount|tip|double|half|more|extra|dozen|hundred|thousand|dollars?|paise|free)\b/.test(s))return ask()
  const nums=(s.match(/\d+/g)||[]).map(Number)
- const unit= s.match(/(\d+)\s*(?:each|per\b|apiece|a cup|\/cup|ka\b|ki\b)/)
+ const unit= s.match(/\brate\s*[:=]?\s*(\d+)/)||s.match(/(\d+)\s*(?:each|per\b|apiece|a cup|\/cup|ka\b|ki\b)/)
   ||s.match(/(?:\bat\b|\bprice(?: per cup)?|\brate|\beach|\bper cup)\s*(?:is|of|:)?\s*(\d+)/)
- const payment=s.match(/(?:\bpay|\bpaid|\bgave|\bgive|\bgives|\bhanded|दी|paid)\s*(?:only |just |him |the cashier )?(\d+)/)
+ const payment=s.match(/(\d+)\s+ka\s+change\b/)||s.match(/(?:\bpay|\bpaid|\bgave|\bgive|\bgives|\bhanded|दी|paid)\s*(?:only |just |him |the cashier )?(\d+)/)
   ||s.match(/(\d+)\s*(?:paid|diye|diya|de diye|deta|dekar|deke)\b/)
  let qty=quantity&&+quantity[1],rate=unit&&+unit[1],paid=payment&&+payment[1],note=''
  if(!nums.length&&!last&&local&&lesson.id==='D001'){
@@ -2446,6 +2446,8 @@ async function respond(q,d,kind,signal){
  const reference=revisionCards.find(t=>normalTopic(t.q)===normalTopic(q))
  if(reference)return reviewReply(q,d)
  if(officialQuery(q))return {source:'Study guide',answer:'Please check the current official notice or ask your faculty. This practice guide cannot verify dates, fees, eligibility or official answer keys.'}
+ const situation=situationReply(q)
+ if(situation)return situation
  const concept=conceptCoach(q,d)
  if(concept)return concept
  const help=readingHelp(q,d)
@@ -4812,6 +4814,50 @@ function glossMatch(text){
   })
  })
  return guesses.length===1?guesses[0]:null
+}
+
+// Narrow multi-concept situations. Defer bare expressions and other intents to the standard guides.
+function situationReply(question){
+ const t=question.trim(),s=t.toLowerCase()
+ if(t.length>340)return
+ const note=(day,answer,source='Study guide')=>({day,answer,source})
+ if(/\b(?:my|our|my friend s|student s)\b/.test(s)&&/\b(?:grades?|marks?|results?|attendance|gpa)\b/.test(s)&&/\b(?:show|find|access|read|display|look up|saved|check)\b/.test(s)&&!/\b(?:code|calculate|formula|program|example)\b/.test(s))
+  return {source:'Account help',answer:'I cannot look up private records in this conversation. Open My progress in your own signed-in account for your practice results. Ask your instructor about official marks.'}
+ const invocation=t.match(/\brange\(\s*(-?(?:0|[1-9]\d{0,3})(?:\s*,\s*-?(?:0|[1-9]\d{0,3})){0,2})\s*\)/)
+ if(/\brange\b/.test(s)&&/\bstep\b/.test(s)&&/\b(?:zero|0)\b/.test(s)&&!invocation&&/(?:step (?:of |is |as |be |to |equals? )?(?:0|zero)|zero step)/.test(s))
+  return note('D110','A zero step raises ValueError before the loop starts. Use a positive step to count up or a negative step to count down.')
+ if(invocation&&(s.match(/\brange\(/g)||[]).length===1&&!/\b(?:break|continue|nested|sum|enumerate|slice|zip)\b/.test(s)){
+  const args=invocation[1].split(',').map(Number)
+  const [a,b,k=1]=args.length===1?[0,args[0]]:args
+  const head=t.match(/\bfor\s+([a-zA-Z_]\w*)\s+in\s+range\([^)]*\)([^\n]*)/)
+  const fix=head&&/\b(?:error|syntaxerror|colon|missing|indentation|fix|invalid)\b/i.test(t)
+  if(fix||/\b(?:why|missing|excluded|how many times|how many numbers|how many values|iterations|repeats?|not included)\b/.test(s)){
+   if(k===0)return note('D110','ValueError. A range step cannot be zero.')
+   const n=Math.max(0,Math.ceil((b-a)/k)),values=Array.from({length:Math.min(n,8)},(_,i)=>a+i*k)
+   const trace='The stop value '+b+' is excluded. Start at '+a+' and add '+k+' each time. '+(n?'Values · '+values.join(', ')+(n>8?' … '+(a+(n-1)*k):''):'The step moves away from the stop or the start already equals it.')+'\nRange length = '+n+'.'
+   const name=fix&&!/^(?:for|in|if|print|range|class|while|else|def|import|return|try|True|False|None)$/.test(head[1])?head[1]:'i'
+   return note('D110',(fix?'Check the colon after the loop header and indent the body. Try this minimal example.\nfor '+name+' in '+invocation[0]+':\n    print('+name+')\n\n':'')+trace,'Checked range')
+  }
+ }
+ const powers=s.match(/^(?:(?:what (?:is|does)|evaluate|calculate)\s+)?([0-9]|[1-9][0-9])\s*\*\*\s*([0-9])\s*\*\*\s*([0-9])(?:\s+(?:give|return|produce))?(?:\s+in python)?[?.]?$/)
+ if(powers){
+  const [x,y,z]=powers.slice(1).map(Number),ex=y**z
+  if(ex>300)return note('D107','Python groups powers from the right. This exponent exceeds the practice limit. Try smaller integers.')
+  return note('D107','Python groups powers from the right.\n'+x+' ** ('+y+' ** '+z+') = '+x+' ** '+ex+' = '+(BigInt(x)**BigInt(ex)).toString(),'Checked integer arithmetic')
+ }
+ if(/\b(?:ram|memory|ssd|unsaved|saved file)\b/.test(s)&&/\b(?:power (?:cut|loss|failure)|switch off|shut ?down|without power|turn.*off|electricity)\b/.test(s))
+  return note('D003','The SSD keeps a successfully saved copy without power. RAM needs power, so unsaved edits can disappear. In D003, save A, replace it with B without saving, simulate power loss and reopen the file. Expect A.')
+ if(/(?:बंद|बन्द|बिजली)/.test(s)&&/फाइ[ल़]|फ़ाइल|सेव/.test(s))return note('D003','कंप्यूटर बंद करने पर SSD पर पहले से सेव की गई फ़ाइल सामान्यतः रहती है। RAM में किए गए नए बदलाव सेव नहीं किए, तो वे खो सकते हैं। D003 में एक शब्द सेव करके यह फर्क देखिए।')
+ if(/\b(?:image|photo|picture|img)\b/.test(s)&&/\b(?:screen ?reader|alt text|missing image|broken image)\b/.test(s)&&/\b(?:load|missing|broken|fail|nahi|unavailable|blocked)\b/.test(s))
+  return note('D056',(/nahi|kya/.test(s)?'Image na khule to bhi screen reader ko alt se uska matlab mil sakta hai. ':'')+'A screen reader can announce useful alt text even when the image fails. A browser may also show that text. Width and height reserve space. For example, <img src="bell.png" alt="New message" width="32" height="32">. Use alt="" for decoration.')
+ if(/\bwhile\b/.test(s)&&/\b(?:false|exit|arrow)\b/.test(s))return note('D112','Follow the False arrow out of the loop to the next statement, or End if there is none. The True arrow enters the body. After the update, return to the condition. In Python a loop else block, if present, runs on normal exhaustion before continuing.')
+ if(/\blists?\b/.test(s)&&/\btuples?\b/.test(s)&&/\b(?:difference|compare|vs|versus|different|change)\b/.test(s))
+  return note('D119','A list is mutable. With a = [4, 5], a[0] = 9 works. A tuple has fixed slots. With b = (4, 5), b[0] = 9 raises TypeError. Use a list for changing scores and a tuple for a fixed pair.')
+ if(/#{3,}/.test(s)&&/\b(?:calc|excel|sheet|spreadsheet|column|cell)\b/.test(s))return note('D015','The hashes often mean the column is too narrow. Select the cell and inspect the formula bar before editing. Widen the column. If hashes remain, check the number or date format and the value.')
+ if(/\b(?:writer|letter|letters|mail merge)\b/.test(s)&&/\b(?:alag|personalise|personalize|names?|naam|students|recipients)\b/.test(s))
+  return note('D013',(/alag|naam/.test(s)?'Writer mein Mail Merge se har student ka naam alag aayega. ':'')+'Use Mail Merge. Make a table with one row per recipient and a Name column. Connect it to a Writer letter, insert the Name merge field, preview two different rows and merge to a new document. Practise with fictional names.')
+ if(/\bled\b/.test(s)&&/\b(?:wire|wiring|connect|resistor|polarity)\b/.test(s))return note('D165','In the virtual lab, connect the output through a series resistor to the LED anode and the cathode to GND. A HIGH output lights this arrangement. Check polarity and current in the simulator. Ask an instructor to verify any physical circuit and component ratings first.')
+ if(/\bsensor\b/.test(s)&&/\b(?:input|output)\b/.test(s)&&/\b(?:device|actuator|is a|is the)\b/.test(s))return note('D153','A sensor is an input device for the controller. Its output signal carries a measurement, such as light level, into the controller. The controller can then switch an output such as an LED.')
 }
 
 // Small bilingual glossary for concepts whose names alone may retrieve a neighbouring topic.

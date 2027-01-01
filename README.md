@@ -1,6 +1,6 @@
 # NIVA Classroom
 
-O Level IT study and practice by Paramjeet Singh. This is the GitHub Pages guest edition of the NIVA 25 classroom.
+O Level IT study and practice by Paramjeet Singh. This is the GitHub Pages guest edition of the NIVA 26 classroom.
 
 [Student portal](https://niva-o-level-study.amazingborage1.chatgpt.site/login) · [Registration](https://niva-o-level-study.amazingborage1.chatgpt.site/register) · [Faculty](https://niva-o-level-study.amazingborage1.chatgpt.site/faculty)
 
